@@ -11,8 +11,7 @@
 
     <Grid RowDefinitions="Auto,*" Margin="20">
         <SearchBar x:Name="searchBar"
-                   Placeholder="Search shopping lists"
-                   TextChanged="OnSearchTextChanged" />
+                   Placeholder="Search shopping lists"/>
 
         <CollectionView x:Name="collectionView"
                         Grid.Row="1"

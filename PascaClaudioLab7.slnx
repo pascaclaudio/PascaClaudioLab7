@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../ShoppingLIstAPI/ShoppingLIstAPI.csproj" DisplayName="ShoppingListAPI" Id="4e6c0754-13b1-4f11-8fd4-12cb6cb48600" />
   <Project Path="PascaClaudioLab7.csproj" />
 </Solution>

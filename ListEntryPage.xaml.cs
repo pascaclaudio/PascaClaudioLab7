@@ -5,33 +5,34 @@ namespace PascaClaudioLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
-    // Se execută de fiecare dată când pagina devine vizibilă,
-    // deci și la revenirea din pagina ListPage.
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadShopListsAsync(searchBar.Text);
-    }
 
-    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        await LoadShopListsAsync(e.NewTextValue);
-    }
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            await DisplayAlertAsync("Fără conexiune",
+                "Verificați conexiunea la internet.", "OK");
+            return;
+        }
 
-    async Task LoadShopListsAsync(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            collectionView.ItemsSource = await database.GetShopListsAsync();
-        else
-            collectionView.ItemsSource = await database.SearchShopListsAsync(text);
+        try
+        {
+            collectionView.ItemsSource = await service.GetShopListsAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
@@ -47,9 +48,7 @@ public partial class ListEntryPage : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is not ShopList slist)
             return;
 
-        // deselectăm elementul, ca aceeași listă să poată fi aleasă din nou
         collectionView.SelectedItem = null;
-
         await Shell.Current.GoToAsync(nameof(ListPage), new Dictionary<string, object>
         {
             ["ShopList"] = slist
